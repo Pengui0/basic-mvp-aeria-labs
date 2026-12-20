@@ -330,21 +330,6 @@ export function applyEngineerResponse(
   return { issue: updated, activity };
 }
 
-export function clampPresenterStepIndex(index: number, totalSteps: number): number {
-  if (totalSteps <= 0) return 0;
-  if (index < 0) return 0;
-  if (index >= totalSteps) return totalSteps - 1;
-  return index;
-}
-
-export function getNextPresenterIndex(current: number, totalSteps: number): number {
-  return clampPresenterStepIndex(current + 1, totalSteps);
-}
-
-export function getPrevPresenterIndex(current: number, totalSteps: number): number {
-  return clampPresenterStepIndex(current - 1, totalSteps);
-}
-
 export function createResetDemoFilters(): DisciplineFilters {
   return {
     Electrical: true,

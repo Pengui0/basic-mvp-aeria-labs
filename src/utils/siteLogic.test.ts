@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { INITIAL_COMPONENTS, INITIAL_ISSUES } from '../data/demoProject';
-import { PITCH_90_SEC, PRESENTER_STEPS, SCRIPT_3_MIN } from '../data/demoScripts';
 import {
   CAPTURE_ASSETS,
   buildSpatialEntities,
@@ -13,17 +12,13 @@ import {
   applyEngineerResponse,
   buildCompactIssueSummary,
   buildReportText,
-  clampPresenterStepIndex,
   computeDistanceMm,
   computeSummaryCounts,
   createClarificationIssue,
   createIssueRecord,
-  createResetDemoFilters,
   cycleIssueStatus,
   filterComponents,
   formatCoordTuple,
-  getNextPresenterIndex,
-  getPrevPresenterIndex,
   getReadableElevation,
   getWorkerArGuidance,
   roomToWorldCoords,
@@ -158,29 +153,6 @@ test('preloaded E-03 issue, Design Engineer response, and report summary match s
   assert.match(summary, /Demo report/);
   assert.match(summary, /Escalated for design review/);
   assert.match(summary, /Not a certified inspection, survey or engineering approval\./);
-});
-
-test('presenter mode sequence, clamping, reset filters, and honest scripts match spec', () => {
-  assert.deepEqual(
-    PRESENTER_STEPS.map((s) => s.title),
-    ['The drawing', 'The site', 'The difference', 'The field', 'The handoff', 'The report'],
-  );
-  assert.equal(clampPresenterStepIndex(-2, PRESENTER_STEPS.length), 0);
-  assert.equal(clampPresenterStepIndex(99, PRESENTER_STEPS.length), 5);
-  assert.equal(getPrevPresenterIndex(0, PRESENTER_STEPS.length), 0);
-  assert.equal(getNextPresenterIndex(0, PRESENTER_STEPS.length), 1);
-  assert.equal(getNextPresenterIndex(5, PRESENTER_STEPS.length), 5);
-  assert.equal(getPrevPresenterIndex(5, PRESENTER_STEPS.length), 4);
-  assert.deepEqual(createResetDemoFilters(), { Electrical: true, Plumbing: true, HVAC: true });
-
-  const pitchText = PITCH_90_SEC.sections.map((s) => s.text).join(' ');
-  const scriptText = SCRIPT_3_MIN.sections.map((s) => s.text).join(' ');
-  assert.match(pitchText, /hardcoded interactive concept prototype/i);
-  assert.match(pitchText, /procedural 3D/i);
-  assert.match(pitchText, /simulated AR preview/i);
-  assert.match(scriptText, /hardcoded interactive prototype/i);
-  assert.match(scriptText, /procedural 3D/i);
-  assert.match(scriptText, /simulated/i);
 });
 
 test('spatial model entities preserve canonical coordinates and honest provenance', () => {

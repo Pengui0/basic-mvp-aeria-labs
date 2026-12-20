@@ -8,8 +8,7 @@ export type RouteId =
   | 'verification'
   | 'ar'
   | 'issues'
-  | 'reports'
-  | 'notes';
+  | 'reports';
 
 export type UserRole = 'Site Engineer' | 'Design Engineer';
 

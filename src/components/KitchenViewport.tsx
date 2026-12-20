@@ -60,7 +60,7 @@ export function KitchenViewport({
   useGlbModel = false,
   captureTransform,
   geometryInspect,
-  renderQuality = 'balanced',
+  renderQuality = 'performance',
   showMarkers,
   preset = 'perspective',
   showPlannedGhost = true,

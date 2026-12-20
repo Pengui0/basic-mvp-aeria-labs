@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
-  BookOpen,
   Box,
   ChevronDown,
   ClipboardCheck,
@@ -12,7 +11,6 @@ import {
   HelpCircle,
   LayoutDashboard,
   Menu,
-  Play,
   RotateCcw,
   ScanLine,
   X,
@@ -34,7 +32,6 @@ import {
   type RouteId,
   type UserRole,
 } from './data/demoProject';
-import { PRESENTER_STEPS } from './data/demoScripts';
 import {
   DEFAULT_CAPTURE_TRANSFORM,
   type CaptureTransform,
@@ -42,14 +39,11 @@ import {
 } from './data/spatialModel';
 import {
   applyEngineerResponse,
-  clampPresenterStepIndex,
   computeSummaryCounts,
   createClarificationIssue,
   createFieldCheckEntry,
   createIssueRecord,
   createResetDemoFilters,
-  getNextPresenterIndex,
-  getPrevPresenterIndex,
   type DisciplineFilters,
 } from './utils/siteLogic';
 import { OverviewView } from './components/OverviewView';
@@ -60,8 +54,6 @@ import { VerificationView } from './components/VerificationView';
 import { ArPreviewView } from './components/ArPreviewView';
 import { IssuesView } from './components/IssuesView';
 import { ReportsView } from './components/ReportsView';
-import { DemoNotesView } from './components/DemoNotesView';
-import { PresenterBar } from './components/PresenterBar';
 import { HelpDialog } from './components/HelpDialog';
 import { AeriaLogo } from './components/AeriaLogo';
 
@@ -84,7 +76,6 @@ const MOBILE_NAV: Array<{ id: RouteId; label: string; icon: typeof LayoutDashboa
   { id: 'ar', label: 'Field AR', icon: ScanLine },
   { id: 'issues', label: 'Issues', icon: AlertTriangle },
   { id: 'reports', label: 'Reports', icon: FileBarChart2 },
-  { id: 'notes', label: 'Demo Notes', icon: BookOpen },
 ];
 
 function AeriaMark() {
@@ -96,8 +87,6 @@ export default function App() {
   const [role, setRole] = useState<UserRole>('Design Engineer');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [presenterMode, setPresenterMode] = useState(false);
-  const [presenterStepIndex, setPresenterStepIndex] = useState(0);
   const [demoResetNotice, setDemoResetNotice] = useState(false);
   const [modelPresetRequest, setModelPresetRequest] = useState<{
     preset: CameraPresetId;
@@ -120,27 +109,6 @@ export default function App() {
 
   const counts = useMemo(() => computeSummaryCounts(components, issues), [components, issues]);
 
-  const applyPresenterStep = (rawIndex: number) => {
-    const idx = clampPresenterStepIndex(rawIndex, PRESENTER_STEPS.length);
-    const step = PRESENTER_STEPS[idx];
-    setPresenterStepIndex(idx);
-    setSelectedComponentId(step.focusComponentId);
-    if (step.resetDisciplines) setDisciplines(createResetDemoFilters());
-    if (step.roleHint) setRole(step.roleHint);
-    if (step.cameraPreset) {
-      setModelPresetRequest((prev) => ({ preset: step.cameraPreset!, id: prev.id + 1 }));
-    }
-    setRoute(step.route);
-    setMobileNavOpen(false);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const handleStartPresenter = (stepIndex = 0) => {
-    setPresenterMode(true);
-    setHelpOpen(false);
-    applyPresenterStep(stepIndex);
-  };
-
   const handleResetDemo = () => {
     setIssues(INITIAL_ISSUES);
     setActivities(INITIAL_ACTIVITY);
@@ -152,9 +120,6 @@ export default function App() {
     setModelViewModeRequest((prev) => ({ mode: 'reality', id: prev.id + 1 }));
     setDemoResetNotice(true);
     window.setTimeout(() => setDemoResetNotice(false), 2200);
-    if (presenterMode) {
-      applyPresenterStep(0);
-    }
   };
 
   const handleNavigate = (
@@ -321,20 +286,6 @@ export default function App() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => handleNavigate('notes')}
-            title="Demo Notes & pitch scripts"
-            aria-label="Open Demo Notes"
-            className={`hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full transition-colors cursor-pointer ${
-              route === 'notes'
-                ? 'bg-white text-[#06070B]'
-                : 'text-[#8E98AB] hover:text-white hover:bg-white/[0.06]'
-            }`}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
             onClick={handleResetDemo}
             aria-label="Reset demo dataset"
             title={demoResetNotice ? 'Demo reset complete' : 'Reset Cedar Heights demo dataset'}
@@ -377,46 +328,16 @@ export default function App() {
             ))}
           </div>
 
-          {!presenterMode && (
-            <button
-              type="button"
-              onClick={() => handleStartPresenter(0)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-white bg-[#2E5CFF] hover:bg-[#1E47E6] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Play className="w-3 h-3 fill-current" />
-              <span className="hidden sm:inline">Present</span>
-            </button>
-          )}
-
-          {!presenterMode && (
-            <button
-              type="button"
-              aria-label="Open demo help and coordinate guide"
-              onClick={() => setHelpOpen(true)}
-              className="hidden sm:inline-flex items-center justify-center w-8 h-8 text-[#8E98AB] hover:text-white rounded-full hover:bg-white/[0.06] cursor-pointer shrink-0"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <button
+            type="button"
+            aria-label="Open demo help and coordinate guide"
+            onClick={() => setHelpOpen(true)}
+            className="hidden sm:inline-flex items-center justify-center w-8 h-8 text-[#8E98AB] hover:text-white rounded-full hover:bg-white/[0.06] cursor-pointer shrink-0"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+          </button>
         </div>
       </header>
-
-      {/* Discreet guided Presenter Mode sequence bar */}
-      {presenterMode && (
-        <PresenterBar
-          steps={PRESENTER_STEPS}
-          activeIndex={presenterStepIndex}
-          onSelectStep={applyPresenterStep}
-          onBack={() =>
-            applyPresenterStep(getPrevPresenterIndex(presenterStepIndex, PRESENTER_STEPS.length))
-          }
-          onNext={() =>
-            applyPresenterStep(getNextPresenterIndex(presenterStepIndex, PRESENTER_STEPS.length))
-          }
-          onOpenNotes={() => handleNavigate('notes')}
-          onExit={() => setPresenterMode(false)}
-        />
-      )}
 
       {/* Mobile navigation drawer */}
       {mobileNavOpen && (
@@ -475,14 +396,6 @@ export default function App() {
             </nav>
             <div className="p-4 border-t border-white/[0.08] space-y-3">
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleStartPresenter(0)}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] font-medium bg-[#2E5CFF] text-white rounded-full cursor-pointer"
-                >
-                  <Play className="w-3 h-3 fill-current" />
-                  Present
-                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -619,13 +532,6 @@ export default function App() {
             role={role}
           />
         )}
-        {route === 'notes' && (
-          <DemoNotesView
-            onStartPresenter={handleStartPresenter}
-            onResetDemo={handleResetDemo}
-          />
-        )}
-
         {/* Quiet architectural footer */}
         <footer className="no-print mt-12 pt-5 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#6B7587]">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -650,13 +556,6 @@ export default function App() {
               className="font-mono text-[#8E98AB] hover:text-white whitespace-nowrap cursor-pointer transition-colors"
             >
               Projects
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavigate('notes')}
-              className="font-mono text-[#A1AAB8] hover:text-white whitespace-nowrap cursor-pointer transition-colors"
-            >
-              Demo Notes
             </button>
           </div>
         </footer>

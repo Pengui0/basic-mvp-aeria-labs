@@ -125,7 +125,7 @@ export function Model3DView({
   );
   const [alignError, setAlignError] = useState<string | null>(null);
   const [alignNote, setAlignNote] = useState<string | null>(null);
-  const [renderQuality, setRenderQuality] = useState<RenderQuality>('balanced');
+  const [renderQuality, setRenderQuality] = useState<RenderQuality>('performance');
   const [sceneStats, setSceneStats] = useState<KitchenSceneStats | null>(null);
   const [preset, setPreset] = useState<ExtendedCameraPresetId>(
     presetOverride ?? 'perspective',

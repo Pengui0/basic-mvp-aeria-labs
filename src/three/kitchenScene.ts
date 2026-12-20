@@ -194,7 +194,7 @@ export function mountKitchenScene(
       ...DEFAULT_GEOMETRY_INSPECT,
       ...(initialOptions.geometryInspect ?? {}),
     },
-    renderQuality: initialOptions.renderQuality ?? 'balanced',
+    renderQuality: initialOptions.renderQuality ?? 'performance',
     showMarkers: initialOptions.showMarkers ?? !initialOptions.arCameraMode,
     showPlannedGhost: initialOptions.showPlannedGhost ?? true,
     showObservedGeometry: initialOptions.showObservedGeometry ?? true,
@@ -262,7 +262,6 @@ export function mountKitchenScene(
   };
 
   let currentPixelRatio = computePixelRatio(opts.renderQuality);
-  let activeDragDpr = currentPixelRatio;
   renderer.setPixelRatio(currentPixelRatio);
   renderer.setSize(width, height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1232,11 +1231,29 @@ export function mountKitchenScene(
   let needsRenderWhilePaused = false;
 
   // Avoid mid-drag renderer.setSize() calls — backbuffer reallocation causes visible GPU stalls on laptops.
+  const resizeForRenderRatio = () => {
+    renderer.setSize(
+      Math.max(container.clientWidth, 220),
+      Math.max(container.clientHeight, 200),
+      false,
+    );
+  };
   const stopAnimOnPointer = () => {
     camAnimTarget = null;
+    const dragPixelRatio = Math.min(currentPixelRatio, 0.75);
+    if (renderer.getPixelRatio() !== dragPixelRatio) {
+      renderer.setPixelRatio(dragPixelRatio);
+      renderer.shadowMap.enabled = false;
+      resizeForRenderRatio();
+    }
   };
   const onControlsEnd = () => {
-    // Kept for listener symmetry; pixel ratio stays fixed at the selected quality cap.
+    if (renderer.getPixelRatio() === currentPixelRatio) return;
+    renderer.setPixelRatio(currentPixelRatio);
+    renderer.shadowMap.enabled = !isSoftwareGl && opts.renderQuality === 'balanced';
+    renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled;
+    resizeForRenderRatio();
+    requestRender();
   };
   controls.addEventListener('start', stopAnimOnPointer);
   controls.addEventListener('end', onControlsEnd);
@@ -1459,7 +1476,6 @@ export function mountKitchenScene(
       if (next.renderQuality !== undefined && next.renderQuality !== opts.renderQuality) {
         opts.renderQuality = next.renderQuality;
         currentPixelRatio = computePixelRatio(opts.renderQuality);
-        activeDragDpr = currentPixelRatio;
         renderer.setPixelRatio(currentPixelRatio);
         renderer.shadowMap.enabled = !isSoftwareGl && opts.renderQuality === 'balanced';
         renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled;
