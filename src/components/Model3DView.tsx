@@ -100,7 +100,7 @@ export function Model3DView({
   onNavigate,
 }: Model3DViewProps) {
   const [viewMode, setViewMode] = useState<WorkspaceViewMode>(initialViewMode ?? 'reality');
-  const [useGlbModel, setUseGlbModel] = useState(true);
+  const [useGlbModel, setUseGlbModel] = useState(false);
   const pinRefs = useRef<Record<ComponentId, HTMLButtonElement | null>>({
     'E-03': null,
     'P-02': null,
@@ -806,7 +806,7 @@ export function Model3DView({
                   </div>
                   <p className="text-[10px] leading-snug text-[#6B7587]">
                     {useGlbModel
-                      ? 'Showing the optimized textured mesh (single material, backface culled).'
+                      ? 'Showing optional room-mesh.glb (backface culled).'
                       : 'True-to-scale 4.20 × 3.60 × 2.80 m architectural room (faster & cleaner).'}
                   </p>
                 </div>

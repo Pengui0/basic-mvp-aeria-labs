@@ -188,7 +188,7 @@ export function mountKitchenScene(
     viewMode:
       initialOptions.viewMode ??
       (initialOptions.mode === 'mep' ? 'engineering' : 'reality'),
-    useGlbModel: initialOptions.useGlbModel ?? true,
+    useGlbModel: initialOptions.useGlbModel ?? false,
     captureTransform: initialOptions.captureTransform ?? DEFAULT_CAPTURE_TRANSFORM,
     geometryInspect: {
       ...DEFAULT_GEOMETRY_INSPECT,
