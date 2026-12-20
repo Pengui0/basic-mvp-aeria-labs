@@ -188,13 +188,13 @@ export function mountKitchenScene(
     viewMode:
       initialOptions.viewMode ??
       (initialOptions.mode === 'mep' ? 'engineering' : 'reality'),
-    useGlbModel: initialOptions.useGlbModel ?? false,
+    useGlbModel: initialOptions.useGlbModel ?? true,
     captureTransform: initialOptions.captureTransform ?? DEFAULT_CAPTURE_TRANSFORM,
     geometryInspect: {
       ...DEFAULT_GEOMETRY_INSPECT,
       ...(initialOptions.geometryInspect ?? {}),
     },
-    renderQuality: initialOptions.renderQuality ?? 'performance',
+    renderQuality: initialOptions.renderQuality ?? 'balanced',
     showMarkers: initialOptions.showMarkers ?? !initialOptions.arCameraMode,
     showPlannedGhost: initialOptions.showPlannedGhost ?? true,
     showObservedGeometry: initialOptions.showObservedGeometry ?? true,
@@ -251,17 +251,17 @@ export function mountKitchenScene(
   const isSoftwareGl = /swiftshader|llvmpipe|software|mesa|microsoft basic render|warp|subzero/i.test(
     rendererName,
   );
-  const maxAniso = isSoftwareGl ? 0 : Math.min(renderer.capabilities.getMaxAnisotropy(), 2);
+  const maxAniso = isSoftwareGl ? 0 : Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
 
-  const computePixelRatio = (quality: RenderQuality) => {
+  const computePixelRatio = () => {
     if (isSoftwareGl) return 1;
     const raw = window.devicePixelRatio || 1;
-    if (quality === 'performance') return 1;
-    // Balanced cap at 1.25x avoids excess HiDPI fill-rate load during orbiting
+    // Keep the same crisp render resolution in both modes. Performance mode saves
+    // the shadow pass instead of lowering resolution and making the model soft.
     return Math.min(raw, opts.compact ? 1.0 : 1.25);
   };
 
-  let currentPixelRatio = computePixelRatio(opts.renderQuality);
+  let currentPixelRatio = computePixelRatio();
   renderer.setPixelRatio(currentPixelRatio);
   renderer.setSize(width, height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -292,7 +292,7 @@ export function mountKitchenScene(
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = !isSoftwareGl;
-  controls.dampingFactor = 0.2;
+  controls.dampingFactor = 0.12;
   controls.minDistance = 0.9;
   controls.maxDistance = 12.5;
   controls.minPolarAngle = 0.01;
@@ -897,12 +897,6 @@ export function mountKitchenScene(
       });
 
       captureRoot.add(glbAutoFitGroup);
-      glbWireGroup = buildWireframeOverlay([glbAutoFitGroup], captureRoot);
-      glbWireGroup.visible = false;
-      captureRoot.add(glbWireGroup);
-      glbPointCloud = buildPointCloudFromRoot(glbAutoFitGroup, 14000);
-      glbPointCloud.visible = false;
-      captureRoot.add(glbPointCloud);
       geometryState = 'loaded';
       geometryMessage = `Sample 3D kitchen GLB loaded (${glbFittedSizeM.x.toFixed(2)}×${glbFittedSizeM.z.toFixed(2)}×${glbFittedSizeM.y.toFixed(2)} m fitted)`;
       emitAssetStatus();
@@ -960,8 +954,7 @@ export function mountKitchenScene(
     const discPlumb = disc ? disc.Plumbing : true;
     const discHvac = disc ? disc.HVAC : true;
 
-    // Only fetch optional GLB / Spark assets when the user switches to Imported GLB mode.
-    // Default Architectural model renders instantaneously with zero 404 probes or heavy shader cost.
+    // Load the merged GLB only when the imported mesh source is selected.
     if (!opts.compact && opts.useGlbModel) {
       if (geometryState === 'idle') void ensureGeometryGlbLoaded();
       if (isReality && realityState === 'idle') void ensureRealitySplatLoaded();
@@ -1063,6 +1056,14 @@ export function mountKitchenScene(
         rec.mat.side = nextSide;
         if (shaderKeyChanged) rec.mat.needsUpdate = true;
       });
+    }
+    if (hasLoadedGlb && isGeometry && gInspect.showWireframe && !glbWireGroup) {
+      glbWireGroup = buildWireframeOverlay([glbAutoFitGroup!], captureRoot);
+      captureRoot.add(glbWireGroup);
+    }
+    if (hasLoadedGlb && isGeometry && gInspect.showPointCloud && !glbPointCloud) {
+      glbPointCloud = buildPointCloudFromRoot(glbAutoFitGroup!, 14000);
+      captureRoot.add(glbPointCloud);
     }
     if (glbWireGroup) {
       glbWireGroup.visible = hasLoadedGlb && isGeometry && gInspect.showWireframe;
@@ -1230,33 +1231,11 @@ export function mountKitchenScene(
   let isInViewport = true;
   let needsRenderWhilePaused = false;
 
-  // Avoid mid-drag renderer.setSize() calls — backbuffer reallocation causes visible GPU stalls on laptops.
-  const resizeForRenderRatio = () => {
-    renderer.setSize(
-      Math.max(container.clientWidth, 220),
-      Math.max(container.clientHeight, 200),
-      false,
-    );
-  };
+  // Keep camera transitions responsive without changing the model's render resolution.
   const stopAnimOnPointer = () => {
     camAnimTarget = null;
-    const dragPixelRatio = Math.min(currentPixelRatio, 0.75);
-    if (renderer.getPixelRatio() !== dragPixelRatio) {
-      renderer.setPixelRatio(dragPixelRatio);
-      renderer.shadowMap.enabled = false;
-      resizeForRenderRatio();
-    }
-  };
-  const onControlsEnd = () => {
-    if (renderer.getPixelRatio() === currentPixelRatio) return;
-    renderer.setPixelRatio(currentPixelRatio);
-    renderer.shadowMap.enabled = !isSoftwareGl && opts.renderQuality === 'balanced';
-    renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled;
-    resizeForRenderRatio();
-    requestRender();
   };
   controls.addEventListener('start', stopAnimOnPointer);
-  controls.addEventListener('end', onControlsEnd);
 
   const renderFrame = (now = performance.now()) => {
     rafId = 0;
@@ -1475,7 +1454,7 @@ export function mountKitchenScene(
       }
       if (next.renderQuality !== undefined && next.renderQuality !== opts.renderQuality) {
         opts.renderQuality = next.renderQuality;
-        currentPixelRatio = computePixelRatio(opts.renderQuality);
+        currentPixelRatio = computePixelRatio();
         renderer.setPixelRatio(currentPixelRatio);
         renderer.shadowMap.enabled = !isSoftwareGl && opts.renderQuality === 'balanced';
         renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled;
@@ -1536,7 +1515,6 @@ export function mountKitchenScene(
       io?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       controls.removeEventListener('start', stopAnimOnPointer);
-      controls.removeEventListener('end', onControlsEnd);
       controls.removeEventListener('change', requestRender);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);

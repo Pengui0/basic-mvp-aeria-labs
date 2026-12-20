@@ -100,7 +100,7 @@ export function Model3DView({
   onNavigate,
 }: Model3DViewProps) {
   const [viewMode, setViewMode] = useState<WorkspaceViewMode>(initialViewMode ?? 'reality');
-  const [useGlbModel, setUseGlbModel] = useState(false);
+  const [useGlbModel, setUseGlbModel] = useState(true);
   const pinRefs = useRef<Record<ComponentId, HTMLButtonElement | null>>({
     'E-03': null,
     'P-02': null,
@@ -125,7 +125,7 @@ export function Model3DView({
   );
   const [alignError, setAlignError] = useState<string | null>(null);
   const [alignNote, setAlignNote] = useState<string | null>(null);
-  const [renderQuality, setRenderQuality] = useState<RenderQuality>('performance');
+  const [renderQuality, setRenderQuality] = useState<RenderQuality>('balanced');
   const [sceneStats, setSceneStats] = useState<KitchenSceneStats | null>(null);
   const [preset, setPreset] = useState<ExtendedCameraPresetId>(
     presetOverride ?? 'perspective',
@@ -806,7 +806,7 @@ export function Model3DView({
                   </div>
                   <p className="text-[10px] leading-snug text-[#6B7587]">
                     {useGlbModel
-                      ? 'Showing optional room-mesh.glb (backface culled).'
+                      ? 'Showing the optimized textured mesh (single material, backface culled).'
                       : 'True-to-scale 4.20 × 3.60 × 2.80 m architectural room (faster & cleaner).'}
                   </p>
                 </div>
