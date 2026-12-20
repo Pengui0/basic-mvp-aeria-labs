@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* WorldLabs.ai-inspired Obsidian Spatial Palette */
+  --color-obsidian: #06070B;
+  --color-shell-bg: #090B11;
+  --color-shell-surface: #0F121B;
+  --color-shell-hover: #171B28;
+  --color-shell-border: rgba(255, 255, 255, 0.08);
+  --color-shell-ink: #F5F7FA;
+  --color-shell-muted: #8E98AB;
+
+  /* Elevated surfaces */
+  --color-surface: #0E1119;
+  --color-surface-elevated: #141824;
+  --color-line: rgba(255, 255, 255, 0.09);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+
+  /* Brand & semantic accents */
+  --color-aeria-blue: #2E5CFF;
+  --color-aeria-cyan: #22D3EE;
+  --color-deviation-red: #F87171;
+  --color-tolerance-green: #4ADE80;
+  --color-observed-amber: #FBBF24;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #06070B;
+    color: #F5F7FA;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #06070B;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(46, 92, 255, 0.12), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(34, 211, 238, 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  select,
+  select option,
+  input,
+  textarea {
+    color-scheme: dark;
+  }
+  select option {
+    background-color: #0D1018;
+    color: #F5F7FA;
+  }
+
+  /* Sleek dark scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #090B11;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+}
+
+/* Spatial card surface utility */
+@layer components {
+  .wl-card {
+    background: linear-gradient(180deg, rgba(16, 19, 29, 0.92) 0%, rgba(11, 13, 20, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 40px rgba(0, 0, 0, 0.35);
+  }
+  .wl-pill-btn {
+    border-radius: 999px;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  }
+}
+
+/* High-contrast paper print styles for Reports */
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    color-scheme: light !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .report-sheet {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .report-sheet * {
+    color: #0F172A !important;
+    border-color: #CBD5E1 !important;
+  }
+  .report-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "project": {
+    "id": "cedar-heights-b-204",
+    "name": "Cedar Heights Residences",
+    "block": "Block B",
+    "unit": "Unit 204",
+    "space": "Kitchen",
+    "location": "Bengaluru",
+    "disciplineScope": "Residential MEP coordination",
+    "statusLabel": "Demo environment",
+    "sheetPackage": "MEP-K204 · Rev B",
+    "fictionalNotice": "Illustrative hardcoded demo data — not measured site results or code tolerances.",
+    "room": {
+      "widthM": 4.2,
+      "depthM": 3.6,
+      "heightM": 2.8,
+      "origin": "South-west interior floor corner (0.00, 0.00, 0.00)",
+      "axes": "X east (0–4.20 m), Y up (0–2.80 m), Z north (0–3.60 m)"
+    }
+  },
+  "components": [
+    {
+      "id": "E-03",
+      "name": "Electrical socket outlet",
+      "discipline": "Electrical",
+      "type": "Twin power socket & concealed box",
+      "sheetRef": "MEP-K204 / Detail E3",
+      "wallLabel": "North wall (Z = 3.60 m)",
+      "plannedPosition": { "x": 3.35, "y": 1.15, "z": 3.6 },
+      "observedPosition": { "x": 3.53, "y": 1.15, "z": 3.6 },
+      "deviationMm": 180,
+      "deviationLabel": "180 mm east",
+      "demoToleranceMm": 50,
+      "status": "deviation",
+      "explanation": "Observed box centerline sits 180 mm east of the design-intent position along the north wall, exceeding the 50 mm demo tolerance.",
+      "siteEngineerAction": "Verify horizontal offset from the west interior corner with tape, mark planned centerline (3.35 m), and hold plaster closure pending instruction.",
+      "designEngineerAction": "Review impact on backsplash module and adjacent counter appliance zone. Confirm relocation or issue revised MEP-K204 sheet.",
+      "cameraPreset": "northEastWall",
+      "arAnchor": { "xPct": 70.5, "yPct": 50.0, "plannedXPct": 64.5, "plannedYPct": 50.0 }
+    },
+    {
+      "id": "P-02",
+      "name": "Water inlet stub",
+      "discipline": "Plumbing",
+      "type": "Domestic supply inlet & isolation point",
+      "sheetRef": "MEP-K204 / Detail P2",
+      "wallLabel": "North wall (Z = 3.60 m)",
+      "plannedPosition": { "x": 1.2, "y": 0.55, "z": 3.6 },
+      "observedPosition": { "x": 1.22, "y": 0.56, "z": 3.6 },
+      "deviationMm": 22,
+      "deviationLabel": "≈ 22 mm offset",
+      "demoToleranceMm": 50,
+      "status": "within_demo_tolerance",
+      "explanation": "Observed inlet lies approximately 22 mm from planned position (+20 mm east, +10 mm up), inside the 50 mm demo tolerance envelope.",
+      "siteEngineerAction": "Record visual confirmation during rough-in check. No relocation indicated under demo coordination criteria.",
+      "designEngineerAction": "Accept variance against demo tolerance and retain under-sink manifold clearance on shop drawing record.",
+      "cameraPreset": "northWestWall",
+      "arAnchor": { "xPct": 49.5, "yPct": 65.5, "plannedXPct": 48.8, "plannedYPct": 65.9 }
+    },
+    {
+      "id": "H-01",
+      "name": "Exhaust sleeve",
+      "discipline": "HVAC",
+      "type": "Exterior wall exhaust duct sleeve",
+      "sheetRef": "MEP-K204 / Section H1",
+      "wallLabel": "East wall (X = 4.20 m)",
+      "plannedPosition": { "x": 4.2, "y": 2.3, "z": 2.15 },
+      "observedPosition": null,
+      "deviationMm": null,
+      "deviationLabel": "Observed unknown",
+      "demoToleranceMm": null,
+      "status": "requires_inspection",
+      "explanation": "Observed position has not been verified in this illustrative dataset (unknown). No determination has been made; status remains requires inspection.",
+      "siteEngineerAction": "Perform on-site visual and tape verification at East wall (X = 4.20 m, Z = 2.15 m, Y = 2.30 m) and log observed coordinates.",
+      "designEngineerAction": "Keep inspection item open on coordination register until site verification confirms sleeve coordinates against design intent.",
+      "cameraPreset": "eastWall",
+      "arAnchor": { "xPct": 83.0, "yPct": 24.5, "plannedXPct": 83.0, "plannedYPct": 24.5 }
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISS-204-01",
+      "componentId": "E-03",
+      "title": "E-03 socket position differs from approved demo layout",
+      "discipline": "Electrical",
+      "severity": "High",
+      "status": "Open",
+      "owner": "Design Engineer",
+      "createdLabel": "Demo issue · Seeded",
+      "summary": "Illustrative observed point is 180 mm east of the planned position.",
+      "nextAction": "Responsible engineer review before any installation change.",
+      "reason": "Position differs",
+      "raisedBy": "Site Engineer"
+    },
+    {
+      "id": "ISS-204-02",
+      "componentId": "H-01",
+      "title": "Exhaust sleeve observed position unknown — inspection pending",
+      "discipline": "HVAC",
+      "severity": "Medium",
+      "status": "In review",
+      "owner": "HVAC Site Supervisor",
+      "createdLabel": "Demo issue · Seeded",
+      "summary": "Design-intent position (4.20, 2.30, 2.15) m requires on-site verification before ceiling framing.",
+      "nextAction": "Complete field check at East wall and record measured offset.",
+      "reason": "Cannot verify on site",
+      "raisedBy": "Site Engineer"
+    }
+  ]
+}
