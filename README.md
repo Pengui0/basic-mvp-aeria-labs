@@ -1,20 +1,32 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# AERIA Site Intelligence
 
-# Run and deploy your AI Studio app
+AERIA connects building drawings, site conditions, and engineering decisions in one workspace. This repository contains the interactive web experience and a companion product site.
 
-This contains everything you need to run your app locally.
+## Run locally
 
-View your app in AI Studio: https://ai.studio/apps/a9ed4c49-c3fb-4af0-bd35-7a94717f18cc
+Requirements: Node.js and npm.
 
-## Run Locally
+```bash
+npm install
+npm run dev
+```
 
-**Prerequisites:**  Node.js
+Open `http://localhost:3000`.
 
+## Build
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+npm run build
+```
+
+## Deployment
+
+The app is configured for Vercel. Import the GitHub repository in Vercel and deploy from the project root. The root `vercel.json` defines the build command and routes.
+
+## Project structure
+
+- `src/` — the AERIA workspace
+- `product-build-site/` — the public product site
+- `public/` — shared static assets
+
+The workspace currently includes a sample kitchen project with illustrative site data. Some views, including the Field AR preview, demonstrate the workflow using pre-authored content.
