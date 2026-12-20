@@ -8,10 +8,17 @@ Requirements: Node.js and npm.
 
 ```bash
 npm install
+npm --prefix product-build-site install --legacy-peer-deps
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000` for the product website. In a second terminal, start the workspace app:
+
+```bash
+npm run dev:app
+```
+
+With both servers running, the website's **Open app** link opens the workspace on port 3001. On Vercel, it opens at `/app` on the same domain.
 
 ## Build
 

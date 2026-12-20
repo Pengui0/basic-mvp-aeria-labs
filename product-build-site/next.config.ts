@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   output: "export",
   distDir: "dist",
   devIndicators: false,
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -2,14 +2,11 @@
   "buildCommand": "npm --prefix product-build-site install --legacy-peer-deps && npm --prefix product-build-site run build && npm run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
-  "redirects": [
+  "rewrites": [
     {
       "source": "/app",
-      "destination": "/app/",
-      "permanent": false
-    }
-  ],
-  "rewrites": [
+      "destination": "/app/index.html"
+    },
     {
       "source": "/app/:path((?!assets/|brand/|images/|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/app/index.html"

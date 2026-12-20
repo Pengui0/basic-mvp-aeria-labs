@@ -23,6 +23,10 @@ export interface BrandConfig {
 }
 
 const CONTACT_EMAIL = "sidhartharvind.1808@gmail.com";
+const APP_HREF =
+  process.env.NODE_ENV === "development"
+    ? "http://localhost:3001/app/"
+    : "/app/";
 
 export const BRAND = {
   name: "Aeria Labs",
@@ -44,6 +48,6 @@ export const BRAND = {
   primaryCta: {
     label: "Open App",
     badge: "Live workspace",
-    href: "/app/",
+    href: APP_HREF,
   },
 } as const satisfies BrandConfig;
